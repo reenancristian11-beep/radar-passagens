@@ -1,0 +1,4 @@
+flights==0.9.0   # biblioteca "fli" (consulta o Google Flights, sem chave de API)
+PyYAML>=6.0
+cryptography==46.0.3   # cifra os dados e o site (login com usuário e senha)
+airportsdata==20261103   # coordenadas dos aeroportos (destinos "próximos" das prioridades)

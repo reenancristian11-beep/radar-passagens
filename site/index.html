@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Radar de Passagens</title>
+<meta name="description" content="Promoções de passagens aéreas saindo de SJP, GRU, VCP e CGH em econômica, premium, executiva e primeira classe.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>">
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --text: #16191d; --muted: #5d6670;
+    --line: #e2e5ea; --accent: #0b63ce; --accent-soft: #e7f0fc;
+    --deal: #0f7a3d; --deal-soft: #e5f5ec; --chip: #eef0f3;
+    --pri: #9a6400; --pri-soft: #fdf3dc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1216; --surface: #171b21; --text: #e8ebef; --muted: #9aa4ae;
+      --line: #2a3038; --accent: #5aa2ff; --accent-soft: #172a44;
+      --deal: #4fd08a; --deal-soft: #12301f; --chip: #222831;
+      --pri: #f2c14e; --pri-soft: #2c2412;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header, main { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+  header { padding-top: 28px; padding-bottom: 8px; }
+  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0; }
+  .filtros { display: grid; gap: 12px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px; padding: 14px; margin: 18px 0; }
+  .grupo { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .grupo > span { color: var(--muted); font-size: 13px; min-width: 64px; }
+  .chip { border: 1px solid var(--line); background: var(--chip); color: var(--text); border-radius: 999px;
+    padding: 5px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  select, input[type=search] { font: inherit; font-size: 14px; padding: 6px 10px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+  input[type=search] { flex: 1; min-width: 160px; }
+  .resumo { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+  .lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; padding-bottom: 40px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px;
+    display: flex; flex-direction: column; gap: 6px; }
+  .card.promo { border-color: var(--deal); box-shadow: inset 4px 0 0 var(--deal); }
+  .topo { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .rota { font-weight: 650; font-size: 16px; }
+  .rota small { color: var(--muted); font-weight: 400; }
+  .tag { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+  .tag.deal { background: var(--deal-soft); color: var(--deal); font-weight: 600; }
+  .card.pri { background: linear-gradient(var(--pri-soft), var(--surface) 70px); }
+  .estrela { font-size: 12px; color: var(--pri); font-weight: 600; }
+  .preco { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .preco s { font-size: 14px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .motivos { font-size: 13px; color: var(--deal); }
+  .links { display: flex; gap: 12px; margin-top: auto; padding-top: 6px; font-size: 14px; }
+  .links a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .links a:hover { text-decoration: underline; }
+  .vazio { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 40px 0; }
+  .viagens { display: grid; gap: 12px; margin: 18px 0 0; }
+  .viagens h2 { font-size: 17px; margin: 0; }
+  .viagem { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .viagem .rota { margin-bottom: 4px; }
+  .tabela { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .tabela td, .tabela th { padding: 6px 4px; border-top: 1px solid var(--line); text-align: left; }
+  .tabela th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .tabela .num { text-align: right; white-space: nowrap; }
+  .mais { color: var(--muted); } .menos { color: var(--deal); font-weight: 600; }
+  .abas { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-top: 14px; overflow-x: auto; }
+  .aba { border: 0; background: none; color: var(--muted); font: inherit; font-size: 15px; font-weight: 600;
+    padding: 10px 14px; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+  .aba[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+  .contador { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 999px;
+    background: var(--accent); color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
+  .contador:empty { display: none; }
+  .novidade { font-size: 12px; font-weight: 700; color: var(--accent); }
+  .barra-novos { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin: 0 0 12px; }
+  .barra-novos .resumo { margin: 0; }
+  .login { max-width: 380px; margin: 12vh auto 0; padding: 0 16px; }
+  .login form { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: grid; gap: 12px; }
+  .login h1 { font-size: 22px; margin: 0 0 4px; text-align: center; }
+  .login p { margin: 0; color: var(--muted); font-size: 14px; text-align: center; }
+  .login label { display: grid; gap: 4px; font-size: 14px; }
+  .login input[type=text], .login input[type=password] { font: inherit; padding: 10px 12px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+  .login .lembrar { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+  .login button { font: inherit; font-weight: 600; padding: 10px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
+  .login button:disabled { opacity: .6; cursor: wait; }
+  .login .erro { color: #c62828; font-size: 14px; text-align: center; min-height: 1.2em; }
+  .topo-site { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .sair { flex: none; margin-top: 4px; }
+  footer { max-width: 1100px; margin: 0 auto; padding: 0 16px 32px; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<section class="login" id="login" hidden>
+  <form id="form-login" autocomplete="on">
+    <h1>✈️ Radar de Passagens</h1>
+    <p>Área restrita. Entre com seu usuário e senha.</p>
+    <label>Usuário <input type="text" id="usuario" name="username" autocomplete="username" required></label>
+    <label>Senha <input type="password" id="senha" name="password" autocomplete="current-password" required></label>
+    <label class="lembrar"><input type="checkbox" id="lembrar" checked> Manter conectado neste aparelho</label>
+    <button type="submit" id="entrar">Entrar</button>
+    <div class="erro" id="erro-login" role="alert"></div>
+  </form>
+</section>
+<header id="cabecalho" hidden>
+  <div class="topo-site">
+    <h1>✈️ Radar de Passagens</h1>
+    <button class="chip sair" id="sair" hidden>Sair</button>
+  </div>
+  <p class="sub" id="sub">Carregando…</p>
+</header>
+<main id="conteudo" hidden>
+  <nav class="abas" role="tablist" aria-label="Seções">
+    <button class="aba" role="tab" id="aba-promocoes" aria-selected="true">✈️ Promoções</button>
+    <button class="aba" role="tab" id="aba-novos" aria-selected="false">🆕 Novos <span class="contador" id="n-novos"></span></button>
+    <button class="aba" role="tab" id="aba-viagens" aria-selected="false" hidden>🧳 Minhas viagens</button>
+  </nav>
+  <section class="viagens" id="viagens" hidden></section>
+  <section class="filtros" id="filtros" aria-label="Filtros">
+    <div class="grupo" id="f-origem"><span>Origem</span></div>
+    <div class="grupo" id="f-classe"><span>Classe</span></div>
+    <div class="grupo">
+      <span>Região</span>
+      <select id="f-regiao"><option value="">Todas</option></select>
+      <select id="f-ordem" aria-label="Ordenar">
+        <option value="desconto">Maior desconto</option>
+        <option value="preco">Menor preço</option>
+        <option value="ida">Data mais próxima</option>
+      </select>
+      <button class="chip" id="f-promo" aria-pressed="true">Só promoções</button>
+      <button class="chip" id="f-pri" aria-pressed="false">⭐ Só prioridades</button>
+    </div>
+    <div class="grupo"><span>Buscar</span><input type="search" id="f-busca" placeholder="Cidade ou código (ex.: Lisboa, MIA)"></div>
+  </section>
+  <div class="barra-novos" id="barra-novos" hidden>
+    <p class="resumo" id="resumo-novos"></p>
+    <button class="chip" id="marcar-vistos">✓ Marcar tudo como visto</button>
+  </div>
+  <p class="resumo" id="resumo"></p>
+  <section class="lista" id="lista"></section>
+</main>
+<footer id="rodape" hidden>
+  Preços ida e volta, por pessoa, consultados no Google Flights. Confira sempre o valor final no site da companhia ou agência antes de comprar — promoções podem acabar a qualquer momento.
+</footer>
+<script>
+const estado = { aba: "promocoes", origens: new Set(), classes: new Set(), regiao: "", ordem: "desconto", promo: true, pri: false, busca: "" };
+let dados = { rotas: [] };
+let novos = {};          // chave da rota → { tipo: "novo" | "baixou", antes }
+let primeiraVisita = false;
+
+// ---- "Novos": o que você ainda não tinha visto (guardado neste navegador) ----
+const CHAVE_VISTOS = "radar.vistos.v1", CHAVE_SESSAO = "radar.novos.v1";
+function ler(armazem, chave) { try { return JSON.parse(armazem.getItem(chave)) || null; } catch (e) { return null; } }
+function gravar(armazem, chave, valor) { try { armazem.setItem(chave, JSON.stringify(valor)); } catch (e) { /* sem armazenamento */ } }
+
+function calcularNovos() {
+  const vistos = ler(localStorage, CHAVE_VISTOS);
+  primeiraVisita = vistos === null;
+  // Na mesma visita (recarregando a página) os novos continuam na aba.
+  novos = ler(sessionStorage, CHAVE_SESSAO) || {};
+  const agora = Date.now(), atuais = new Set();
+  const salvos = vistos || {};
+  for (const r of dados.rotas) {
+    atuais.add(r.chave);
+    const visto = salvos[r.chave];
+    if (!visto) { if (!novos[r.chave]) novos[r.chave] = { tipo: "novo" }; }
+    else if (r.preco <= visto.p * 0.97 && !novos[r.chave]) novos[r.chave] = { tipo: "baixou", antes: visto.p };
+    salvos[r.chave] = { p: r.preco, t: agora };
+  }
+  // Esquece rotas que sumiram há mais de 90 dias.
+  for (const [k, v] of Object.entries(salvos)) if (!atuais.has(k) && agora - v.t > 90 * 864e5) delete salvos[k];
+  gravar(localStorage, CHAVE_VISTOS, salvos);
+  gravar(sessionStorage, CHAVE_SESSAO, novos);
+}
+
+function trocarAba(aba) {
+  estado.aba = aba;
+  for (const a of ["promocoes", "novos", "viagens"])
+    document.getElementById("aba-" + a).setAttribute("aria-selected", String(a === aba));
+  document.getElementById("viagens").hidden = aba !== "viagens";
+  for (const id of ["filtros", "resumo", "lista"]) document.getElementById(id).hidden = aba === "viagens";
+  document.getElementById("barra-novos").hidden = aba !== "novos";
+  // Na aba Novos aparecem todos os voos novos, promoção ou não.
+  document.getElementById("f-promo").hidden = aba === "novos";
+  desenhar();
+}
+
+const reais = v => "R$ " + Math.round(v).toLocaleString("pt-BR");
+const dataBR = iso => iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(2, 4);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function chips(alvo, itens, conjunto) {
+  const caixa = document.getElementById(alvo);
+  for (const [valor, rotulo] of itens) {
+    const b = document.createElement("button");
+    b.className = "chip"; b.textContent = rotulo; b.setAttribute("aria-pressed", "true");
+    conjunto.add(valor);
+    b.onclick = () => {
+      const ativo = b.getAttribute("aria-pressed") === "true";
+      b.setAttribute("aria-pressed", String(!ativo));
+      ativo ? conjunto.delete(valor) : conjunto.add(valor);
+      desenhar();
+    };
+    caixa.appendChild(b);
+  }
+}
+
+function desenhar() {
+  const termo = estado.busca.trim().toLowerCase();
+  const emNovos = estado.aba === "novos";
+  document.getElementById("n-novos").textContent = Object.keys(novos).filter(k => dados.rotas.some(r => r.chave === k)).length || "";
+  if (estado.aba === "viagens") return;
+  let rotas = dados.rotas.filter(r =>
+    (!emNovos || novos[r.chave]) &&
+    estado.origens.has(r.origem) && estado.classes.has(r.classe) &&
+    (!estado.regiao || r.regiao === estado.regiao) &&
+    (emNovos || !estado.promo || r.promocao) &&
+    (!estado.pri || r.prioridade) &&
+    (!termo || (r.cidade + " " + r.destino).toLowerCase().includes(termo)));
+  const ord = { desconto: (a, b) => b.desconto - a.desconto, preco: (a, b) => a.preco - b.preco, ida: (a, b) => a.ida.localeCompare(b.ida) };
+  // Prioritários sempre no topo; dentro de cada grupo, a ordem escolhida.
+  rotas.sort((a, b) => (emNovos && (!a.promocao - !b.promocao)) || (!a.prioridade - !b.prioridade) || ord[estado.ordem](a, b));
+
+  document.getElementById("resumo").textContent = emNovos ? "" :
+    `${rotas.length} resultado(s) · ${dados.rotas.filter(r => r.promocao).length} promoções ativas no total`;
+  document.getElementById("resumo").hidden = emNovos;
+  if (emNovos) {
+    const total = Object.keys(novos).length;
+    document.getElementById("resumo-novos").textContent = primeiraVisita
+      ? `Primeira visita neste aparelho: tudo é novo (${total}). Da próxima vez, aqui aparece só o que surgiu ou baixou de preço desde então.`
+      : `${rotas.length} voo(s) novo(s) ou mais barato(s) desde a sua última visita` + (rotas.length < total ? ` (${total} sem os filtros)` : "") + ".";
+  }
+  const lista = document.getElementById("lista");
+  if (!rotas.length) {
+    lista.innerHTML = `<p class="vazio">${emNovos ? "Nada novo desde a sua última visita. 👌" : dados.rotas.length ? "Nenhum resultado com esses filtros." : "Ainda não há preços. O radar está fazendo as primeiras buscas — volte em algumas horas."}</p>`;
+    return;
+  }
+  lista.innerHTML = rotas.slice(0, 300).map(r => {
+    const desc = r.desconto > 0.02 ? `<s>${reais(r.referencia)}</s>` : "";
+    const tag = r.promocao ? `<span class="tag deal">−${Math.round(r.desconto * 100)}%</span>` : `<span class="tag">${esc(r.classe_nome)}</span>`;
+    const estrela = r.prioridade ? `<div class="estrela">⭐ Prioridade · ${esc(r.prioridade)}</div>` : "";
+    const n = novos[r.chave];
+    const novidade = !n ? "" : n.tipo === "baixou"
+      ? `<div class="novidade">⬇️ Baixou ${reais(n.antes - r.preco)} desde a sua última visita (era ${reais(n.antes)})</div>`
+      : `<div class="novidade">🆕 Novo para você</div>`;
+    return `<article class="card${r.promocao ? " promo" : ""}${r.prioridade ? " pri" : ""}">
+      ${novidade}${estrela}
+      <div class="topo"><div class="rota">${esc(r.origem)} → ${esc(r.cidade)} <small>${esc(r.destino)}</small></div>${tag}</div>
+      <div class="meta">${esc(r.classe_nome)} · ${esc(r.regiao_nome)}</div>
+      <div class="preco">${reais(r.preco)}${desc}</div>
+      <div class="meta">📅 ${dataBR(r.ida)} → ${dataBR(r.volta)}</div>
+      ${r.motivos.length ? `<div class="motivos">${esc(r.motivos.join(" · "))}</div>` : ""}
+      <div class="links"><a href="${esc(r.google)}" target="_blank" rel="noopener">Google Flights</a><a href="${esc(r.skyscanner)}" target="_blank" rel="noopener">Skyscanner</a></div>
+    </article>`;
+  }).join("");
+}
+
+function desenharViagens() {
+  const lista = dados.viagens || [];
+  const caixa = document.getElementById("viagens");
+  if (!lista.length) return;
+  document.getElementById("aba-viagens").hidden = false;
+  const nomes = { economica: "Econômica", premium: "Premium Economy", executiva: "Executiva", primeira: "Primeira Classe", ...(dados.classes || {}) };
+  caixa.innerHTML = lista.map(v => {
+    const linhas = Object.entries(v.classes || {}).map(([c, i]) => {
+      const minha = c === v.classe_comprada;
+      const dif = i.diferenca == null ? "—" : (minha && !v.pago) ? `<span class="mais">referência</span>` : minha
+        ? (i.diferenca < 0 ? `<span class="menos">baixou ${reais(-i.diferenca)}</span>` : `<span class="mais">+${reais(i.diferenca)}</span>`)
+        : (i.diferenca <= 0 ? `<span class="menos">mais barata que a sua!</span>` : `<span class="mais">+${reais(i.diferenca)}</span>`);
+      return `<tr><td>${esc(nomes[c] || c)}${minha ? " (a sua" + (v.tarifa ? ", " + esc(v.tarifa) : "") + ")" : ""}${i.mesmos_voos ? "" : " <small class=\"mais\">outros voos</small>"}</td><td class="num">${reais(i.preco)}</td><td class="num">${dif}</td>
+        <td class="num"><a href="${esc(i.google)}" target="_blank" rel="noopener">ver</a></td></tr>`;
+    }).join("");
+    const datas = dataBR(v.ida) + (v.volta ? " → " + dataBR(v.volta) : "");
+    return `<article class="viagem"><div class="rota">${esc(v.nome)} <small>${esc(v.origem)} → ${esc(v.destino)} · ${datas}</small></div>
+      <div class="meta">${v.pago ? "Você pagou " + reais(v.pago) : "Upgrade estimado pela diferença de tarifa de hoje nos mesmos voos"} · conferido em ${new Date(v.verificado).toLocaleString("pt-BR")}</div>
+      <table class="tabela"><tr><th>Classe</th><th class="num">Preço hoje</th><th class="num">${v.pago ? "Diferença" : "Upgrade ≈"}</th><th></th></tr>${linhas}</table></article>`;
+  }).join("");
+}
+
+// ---- Login: os dados chegam cifrados (AES-256-GCM) e só abrem com usuário + senha ----
+const CHAVE_LOGIN = "radar.chave.v1";
+const deB64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const paraB64 = b => btoa(String.fromCharCode(...new Uint8Array(b)));
+
+async function derivarChave(usuario, senha, pacote) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(usuario + "\n" + senha), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt: deB64(pacote.sal), iterations: pacote.iter, hash: "SHA-256" },
+    base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
+}
+async function decifrar(pacote, chave) {
+  const claro = await crypto.subtle.decrypt({ name: "AES-GCM", iv: deB64(pacote.iv) }, chave, deB64(pacote.dados));
+  return JSON.parse(new TextDecoder().decode(claro));
+}
+async function chaveGuardada() {
+  const t = (() => { try { return localStorage.getItem(CHAVE_LOGIN) || sessionStorage.getItem(CHAVE_LOGIN); } catch (e) { return null; } })();
+  return t ? crypto.subtle.importKey("raw", deB64(t), "AES-GCM", true, ["decrypt"]) : null;
+}
+function esquecerChave() { try { localStorage.removeItem(CHAVE_LOGIN); sessionStorage.removeItem(CHAVE_LOGIN); } catch (e) {} }
+
+function pedirLogin(pacote) {
+  return new Promise(resolve => {
+    document.getElementById("login").hidden = false;
+    const form = document.getElementById("form-login"), erro = document.getElementById("erro-login"), botao = document.getElementById("entrar");
+    document.getElementById("usuario").focus();
+    form.onsubmit = async ev => {
+      ev.preventDefault();
+      botao.disabled = true; botao.textContent = "Entrando…"; erro.textContent = "";
+      try {
+        const chave = await derivarChave(document.getElementById("usuario").value.trim(), document.getElementById("senha").value.trim(), pacote);
+        const conteudo = await decifrar(pacote, chave);
+        const bruta = paraB64(await crypto.subtle.exportKey("raw", chave));
+        try { (document.getElementById("lembrar").checked ? localStorage : sessionStorage).setItem(CHAVE_LOGIN, bruta); } catch (e) {}
+        document.getElementById("login").hidden = true;
+        resolve(conteudo);
+      } catch (e) {
+        erro.textContent = "Usuário ou senha incorretos.";
+        botao.disabled = false; botao.textContent = "Entrar";
+      }
+    };
+  });
+}
+
+async function obterDados() {
+  let resp = null;
+  try { resp = await fetch("data/site.json.enc", { cache: "no-store" }); } catch (e) {}
+  if (resp && resp.ok) {
+    const pacote = await resp.json();
+    document.getElementById("sair").hidden = false;
+    const guardada = await chaveGuardada().catch(() => null);
+    if (guardada) {
+      try { return await decifrar(pacote, guardada); } catch (e) { esquecerChave(); } // senha mudou
+    }
+    return pedirLogin(pacote);
+  }
+  // Sem usuário/senha configurados no GitHub: site aberto.
+  try { const r = await fetch("data/site.json", { cache: "no-store" }); if (r.ok) return await r.json(); } catch (e) {}
+  return { rotas: [] };
+}
+
+async function iniciar() {
+  dados = await obterDados();
+  for (const id of ["cabecalho", "conteudo", "rodape"]) document.getElementById(id).hidden = false;
+  document.getElementById("sair").onclick = () => { esquecerChave(); location.reload(); };
+  const origens = dados.origens || ["SJP", "GRU", "VCP", "CGH"];
+  const classes = dados.classes || { economica: "Econômica", premium: "Premium Economy", executiva: "Executiva", primeira: "Primeira Classe" };
+  chips("f-origem", origens.map(o => [o, o]), estado.origens);
+  chips("f-classe", Object.entries(classes), estado.classes);
+  const sel = document.getElementById("f-regiao");
+  for (const [k, v] of Object.entries(dados.regioes || {})) sel.add(new Option(v, k));
+  sel.onchange = () => { estado.regiao = sel.value; desenhar(); };
+  const ordem = document.getElementById("f-ordem");
+  ordem.onchange = () => { estado.ordem = ordem.value; desenhar(); };
+  const promo = document.getElementById("f-promo");
+  promo.onclick = () => { estado.promo = !estado.promo; promo.setAttribute("aria-pressed", String(estado.promo)); desenhar(); };
+  const pri = document.getElementById("f-pri");
+  if (!(dados.prioridades || []).length) pri.hidden = true;
+  pri.onclick = () => { estado.pri = !estado.pri; pri.setAttribute("aria-pressed", String(estado.pri)); desenhar(); };
+  document.getElementById("f-busca").oninput = e => { estado.busca = e.target.value; desenhar(); };
+
+  const gerado = dados.gerado ? new Date(dados.gerado).toLocaleString("pt-BR") : "—";
+  document.getElementById("sub").textContent =
+    `Saindo de ${origens.join(", ")} · ${dados.rotas.length} de ${dados.total_rotas || "?"} rotas já pesquisadas · atualizado em ${gerado}` +
+    ((dados.prioridades || []).length ? ` · ⭐ Prioridades: ${dados.prioridades.join(", ")}` : "");
+  calcularNovos();
+  desenharViagens();
+  for (const a of ["promocoes", "novos", "viagens"])
+    document.getElementById("aba-" + a).onclick = () => trocarAba(a);
+  document.getElementById("marcar-vistos").onclick = () => { novos = {}; gravar(sessionStorage, CHAVE_SESSAO, novos); desenhar(); };
+  // Se há novidades, abre direto na aba Novos.
+  const qtdNovos = Object.keys(novos).length;
+  trocarAba(qtdNovos && !primeiraVisita ? "novos" : "promocoes");
+}
+iniciar();
+</script>
+</body>
+</html>
