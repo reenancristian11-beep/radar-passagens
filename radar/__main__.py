@@ -306,6 +306,9 @@ def executar(args, dados: Path = DADOS, buscar=buscar_calendario, alertar=enviar
         ultima_execucao=datetime.now(timezone.utc).isoformat(timespec="minutes"),
         ultima_pesquisadas=pesquisadas,
     )
+    agora_iso = datetime.now(timezone.utc).isoformat(timespec="minutes")
+    if pesquisadas or avisos_viagens or not estado.get("ultimo_sucesso"):
+        estado["ultimo_sucesso"] = agora_iso  # última rodada em que o Google respondeu
     gravar_json(dados / "precos.json", precos)
     gravar_json(dados / "alertas.json", alertados)
     gravar_json(dados / "estado.json", estado)
@@ -318,7 +321,8 @@ def executar(args, dados: Path = DADOS, buscar=buscar_calendario, alertar=enviar
         + (f", alertas por {', '.join(canais)}" if canais else "")
     )
     return {"pesquisadas": pesquisadas, "promocoes": novas_promocoes,
-            "avisos_viagens": avisos_viagens, "canais": canais}
+            "avisos_viagens": avisos_viagens, "canais": canais,
+            "ultimo_sucesso": estado["ultimo_sucesso"]}
 
 
 def main() -> None:
@@ -337,8 +341,29 @@ def main() -> None:
         print(f"Mensagem de teste enviada por: {', '.join(canais)}")
         return
     resultado = executar(args)
-    if resultado["pesquisadas"] == 0 and not resultado["avisos_viagens"]:
-        raise SystemExit(1)
+    if not falhou_de_verdade(resultado):
+        return
+    raise SystemExit(1)
+
+
+DIAS_SEM_RESPOSTA_PARA_FALHAR = 3
+
+
+def falhou_de_verdade(resultado: dict, agora: datetime | None = None) -> bool:
+    """Um bloqueio do Google numa rodada é normal e passa sozinho: não marca a
+    execução como falha (o GitHub mandaria e-mail). Só falha se o Google ficar
+    dias sem responder, o que indica que a busca quebrou de vez."""
+    if resultado["pesquisadas"] or resultado["avisos_viagens"]:
+        return False
+    agora = agora or datetime.now(timezone.utc)
+    ultimo = datetime.fromisoformat(resultado["ultimo_sucesso"])
+    dias = (agora - ultimo).total_seconds() / 86400
+    if dias < DIAS_SEM_RESPOSTA_PARA_FALHAR:
+        print("::notice::Google limitou esta rodada; tudo certo, a próxima continua.")
+        return False
+    print(f"::error::Nenhuma resposta do Google há {dias:.0f} dias: a busca pode ter "
+          "quebrado (tente atualizar a versão do 'flights' no requirements.txt).")
+    return True
 
 
 if __name__ == "__main__":

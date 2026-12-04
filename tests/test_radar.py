@@ -478,3 +478,13 @@ def test_dados_ficam_cifrados_com_usuario_e_senha(tmp_path, monkeypatch, capsys)
     assert principal.ler_json(tmp_path / "precos.json", {}) == {}
     principal.COFRE = None
     principal.log_registro.DISCRETO = False
+
+
+def test_bloqueio_passageiro_do_google_nao_vira_falha():
+    agora = datetime(2026, 12, 4, 12, tzinfo=timezone.utc)
+    base = {"pesquisadas": 0, "avisos_viagens": []}
+    ontem = {**base, "ultimo_sucesso": "2026-12-03T12:00+00:00"}
+    assert not principal.falhou_de_verdade(ontem, agora)
+    semana = {**base, "ultimo_sucesso": "2026-11-27T12:00+00:00"}
+    assert principal.falhou_de_verdade(semana, agora)
+    assert not principal.falhou_de_verdade({**semana, "pesquisadas": 3}, agora)
