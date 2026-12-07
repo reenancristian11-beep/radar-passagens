@@ -13,7 +13,7 @@ as companhias aéreas e agências, através da biblioteca open source
 
 ## Como funciona
 
-1. A cada 30 minutos o GitHub roda `python -m radar`.
+1. A cada 30 minutos o GitHub roda `python -m radar` (disparado pelo cron-job.org).
 2. Cada rodada pesquisa 20 combinações origem × destino × classe (são 1.076 no
    total, então a lista inteira é revisada a cada ~2 dias, em rodízio).
 3. Para cada combinação, o Google Flights devolve o preço mais barato de cada
@@ -58,6 +58,28 @@ Com Gmail: ative a verificação em duas etapas e crie uma **senha de app** em
 ### 5. Rodar a primeira vez
 *Actions → Radar de passagens → Run workflow.* Depois disso ele roda sozinho a
 cada 30 minutos.
+
+## ⏰ Agendador externo (cron-job.org)
+
+O agendamento do próprio GitHub atrasa e pula rodadas (às vezes roda 1 vez por
+dia). Por isso quem dispara o radar a cada 30 minutos é o
+[cron-job.org](https://cron-job.org) (grátis); o agendamento do GitHub fica de
+reserva, a cada 3 horas.
+
+1. **Token do GitHub** — <https://github.com/settings/personal-access-tokens/new>
+   (*fine-grained*): *Repository access* → **Only select repositories** →
+   `radar-passagens`; *Permissions* → *Repository permissions* → **Actions: Read
+   and write**. Nada mais. Copie o token (`github_pat_...`).
+2. **cron-job.org** → *Create cronjob*:
+   - URL: `https://api.github.com/repos/SEU-USUARIO/radar-passagens/actions/workflows/radar.yml/dispatches`
+   - Agendamento: *Every 30 minutes* (ou personalizado nos minutos 2 e 32)
+   - *Advanced* → método **POST**; cabeçalhos:
+     `Accept: application/vnd.github+json`,
+     `Authorization: Bearer github_pat_...`,
+     `X-GitHub-Api-Version: 2022-11-28`,
+     `Content-Type: application/json`; corpo: `{"ref":"main"}`
+   - *Test run*: resposta **204** = funcionou (aparece uma rodada nova em *Actions*).
+3. O token vence na data escolhida; antes disso, gere outro e troque no cron-job.org.
 
 ## 🔒 Login e privacidade
 
